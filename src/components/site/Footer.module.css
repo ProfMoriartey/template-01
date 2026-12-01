@@ -1,0 +1,70 @@
+.footer {
+  position: relative;
+  z-index: 2;
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+  padding: calc(var(--bar-h) + 28px) var(--gutter) calc(var(--bar-h) + 12px);
+  display: grid;
+  gap: clamp(20px, 4vh, 48px);
+}
+
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+.call {
+  margin: 0;
+  display: grid;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tab { padding-left: 20px; }
+.hours { margin: 0; display: grid; gap: 2px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+.hours div { display: flex; gap: 16px; justify-content: space-between; }
+.hours dd { margin: 0; }
+
+/* Four stacked frames; one shows at a time (see Eyes.tsx for the sequence) */
+.eyes { display: grid; }
+.eyes svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - 2 * var(--bar-h) - 300px);
+  visibility: hidden;
+  animation: 4s steps(1) infinite;
+}
+.eyes path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 34;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.eyes svg[data-frame="1"] { visibility: visible; animation-name: eye1; }
+.eyes svg[data-frame="2"] { animation-name: eye2; }
+.eyes svg[data-frame="3"] { animation-name: eye3; }
+.eyes svg[data-frame="4"] { animation-name: eye4; }
+/* 12 slots of 0.33 s: open, right, left, blink, open, blink, then open for the remaining 2 s */
+@keyframes eye1 { 0% { visibility: visible; } 8.33% { visibility: hidden; } 33.33% { visibility: visible; } 41.67% { visibility: hidden; } 50% { visibility: visible; } }
+@keyframes eye2 { 0% { visibility: hidden; } 8.33% { visibility: visible; } 16.67% { visibility: hidden; } }
+@keyframes eye3 { 0% { visibility: hidden; } 16.67% { visibility: visible; } 25% { visibility: hidden; } }
+@keyframes eye4 { 0% { visibility: hidden; } 25% { visibility: visible; } 33.33% { visibility: hidden; } 41.67% { visibility: visible; } 50% { visibility: hidden; } }
+
+.bottom {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.col { display: grid; align-content: start; gap: 4px; font-style: normal; min-width: 0; overflow-wrap: anywhere; }
+.col .label { opacity: 0.6; margin-bottom: 4px; }
+.col a { width: fit-content; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s var(--ease-out); }
+.col a:hover { background-size: 100% 1px; }
+
+@media (max-width: 767px) {
+  .bottom { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyes svg { animation: none; }
+}

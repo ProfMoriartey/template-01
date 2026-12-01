@@ -1,0 +1,42 @@
+.manifesto {
+  --lines-screens: 7.5;
+  position: relative;
+  height: calc((var(--lines-screens) + 1) * 100svh);
+  background: var(--paper);
+  color: var(--ink);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.rows {
+  position: absolute;
+  inset: 0;
+  font-size: var(--size);
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: -0.02em;
+  line-height: var(--line);
+  text-transform: uppercase;
+}
+.row { position: absolute; left: 0; right: 0; height: var(--line); white-space: nowrap; }
+.rowInner { display: inline-flex; gap: var(--gap); white-space: pre; }
+.phrase { display: inline-block; white-space: pre; }
+.char { display: inline-block; overflow: hidden; vertical-align: top; }
+.inner { display: inline-block; }
+.off .inner { visibility: hidden; }
+.cut { visibility: hidden; }
+.block {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--block-w);
+  height: var(--block-h);
+  background: var(--ink);
+  visibility: hidden;
+}
+.block.on { visibility: visible; }
+
+html[data-static] .manifesto { height: 100svh; }

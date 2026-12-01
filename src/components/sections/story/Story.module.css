@@ -1,0 +1,167 @@
+.story {
+  --story-screens: 7.4;
+  position: relative;
+  /* One screen of stage plus the scrubbed screens (set from the story timings in Story.tsx) */
+  height: calc((var(--story-screens) + 1) * 100svh);
+  background: var(--night);
+  color: var(--glow);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- glass words ---------- */
+.glass {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  pointer-events: none;
+}
+.glassWord {
+  position: absolute;
+  font-size: 13.2vw;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.glassWord[data-word="0"] { top: calc(var(--bar-h) + 1vh); left: 2vw; }
+.glassWord[data-word="1"] { bottom: calc(var(--bar-h) + 1vh); right: 2vw; }
+.glassLetter {
+  position: relative;
+  display: inline-block;
+  transform-style: preserve-3d;
+}
+/*
+ * Ten stacked copies, each pushed back a little: the stack reads as a thick slab of dark glass.
+ * The front copy carries the sheen and a lit rim; the rest are translucent night that dims the glow behind.
+ */
+.layer {
+  display: block;
+  color: color-mix(in srgb, var(--night-raised) 55%, transparent);
+  transform: translateZ(calc(var(--k) * -0.016em));
+}
+.layer:not(:first-child) {
+  position: absolute;
+  inset: 0;
+}
+.layer:first-child {
+  color: transparent;
+  background: linear-gradient(130deg, color-mix(in srgb, var(--glow) 22%, transparent) 0%, color-mix(in srgb, var(--night) 70%, transparent) 45%, color-mix(in srgb, var(--night) 88%, transparent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--glow) 38%, transparent);
+}
+.layer:last-child { color: color-mix(in srgb, var(--night) 85%, transparent); }
+
+/* ---------- subtitle ---------- */
+.sub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 720px);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--glow);
+  pointer-events: none;
+}
+.mask { overflow: hidden; }
+.sub1, .sub2 { margin: 0; }
+.sub1[data-taken="true"] .subChar { visibility: hidden; }
+.rest { display: inline-block; white-space: pre; }
+.sub2 { color: var(--glow-muted); }
+
+/* ---------- travelling line ---------- */
+.line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  white-space: nowrap;
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--glow);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, font-size;
+}
+.group { display: flex; }
+.cell {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.15;
+}
+.fresh { display: inline-block; }
+.old {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin-top: -0.75em;
+  line-height: 1.5;
+  font-family: var(--font-plex-mono), monospace;
+  font-weight: 400;
+  font-stretch: 100%;
+  letter-spacing: 0.06em;
+  display: none;
+}
+.line[data-mode="swap"] .old { display: inline-block; }
+.line[data-mode="swap"] .cell { flex: none; }
+
+/* ---------- key word and its ghosts ---------- */
+.word {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  white-space: nowrap;
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--glow);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+.wordLetter { display: inline-block; will-change: transform; }
+.trail { color: transparent; }
+.ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  -webkit-text-stroke: 0.6px var(--glow);
+}
+.ghost:first-child { position: relative; } /* gives the trail the word's size, so it centres like the word */
+.ghost > span { display: inline-block; }
+
+/* ---------- reduced motion: the hero only, still ---------- */
+html[data-static] .story { height: auto; }
+html[data-static] .stage { position: relative; }
+
+@media (max-width: 767px) {
+  .glassWord { font-size: 14.5vw; }
+  .sub { font-size: 11px; }
+}

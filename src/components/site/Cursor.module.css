@@ -1,0 +1,34 @@
+.light {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 40;
+  pointer-events: none;
+}
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: difference;
+  transition: opacity 0.2s;
+}
+.cursor svg {
+  display: block;
+  margin: -2px 0 0 -2px;
+  transform-origin: 2px 2px;
+  transition: transform 0.25s var(--ease-out);
+}
+.cursor path {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+.cursor[data-link="true"] svg { transform: rotate(-15deg) scale(1.1); }
+.cursor[data-down="true"] svg { transform: scale(0.85); }
+html:not([data-cursor]) .cursor,
+html:not([data-cursor]) .light { display: none; }
