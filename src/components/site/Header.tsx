@@ -69,7 +69,7 @@ export function Header() {
   return (
     <>
       <header className={styles.top} data-tone={tone}>
-        <a href="#top" className={styles.logo} aria-label={`${site.name}, back to top`}>
+        <a href="/#top" className={styles.logo} aria-label={`${site.name}, back to top`}>
           <span aria-hidden="true">(o)(o)</span> {site.short}
           <span className={styles.logoSub}>Optics</span>
         </a>

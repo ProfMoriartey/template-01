@@ -19,7 +19,7 @@ const BACKDROP_VAR: Record<Backdrop, string> = {
   blush: "--scene-blush",
   paper: "--scene-paper",
 };
-const FINISH_VAR: Record<FrameFinish, string> = {
+export const FINISH_VAR: Record<FrameFinish, string> = {
   tortoise: "--acetate-tortoise",
   black: "--acetate-black",
   crystal: "--acetate-crystal",

@@ -43,6 +43,8 @@
 
 @media (max-width: 640px) {
   .section { display: none; }
+  /* On phones the hours bar would sit over body text; the footer carries the hours instead */
+  .bottom { display: none; }
   .top { grid-template-columns: 1fr auto; }
 }
 @media (prefers-reduced-motion: reduce) {

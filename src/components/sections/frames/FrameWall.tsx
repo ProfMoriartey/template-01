@@ -10,7 +10,7 @@ import { mediaToCanvas } from "@/lib/scenes";
 import { HELIX, Helix } from "./helix";
 import styles from "./FrameWall.module.css";
 
-const { collections } = site.frames;
+const collections = site.frames.items;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** One marquee line per collection, e.g. "ASTER / ACETATE / €190–240 / " */
@@ -62,7 +62,7 @@ export function FrameWall() {
 
     const layout = () => {
       const m = helix.layout(st.clientWidth, st.clientHeight, innerWidth < 768);
-      helix.setMarquees(collections.map((c) => marqueeCanvas(`${c.name} / ${c.material} / ${c.price} / `.toUpperCase(), m.line, m.dpr)));
+      helix.setMarquees(collections.map((c) => marqueeCanvas(`${c.name} / ${c.maker} / ${c.material} / ${c.price} / `.toUpperCase(), m.line, m.dpr)));
     };
     layout();
     sec.style.setProperty("--frames-screens", String(1 + (collections.length - 1) * HELIX.step + HELIX.hold));

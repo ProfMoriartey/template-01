@@ -12,6 +12,11 @@ The page is one long scroll:
 5. **How we work.** Twelve rows of LOOK CLOSER / SEE CLEARLY type themselves in behind a block cursor, then fold away letter by letter.
 6. **Visit.** A cobalt band with `{ ( ) ( ) }` drawn as eyes that glance and blink, plus hours, address and links.
 
+Two kinds of detail page sit behind it:
+
+- **Frame pages** (`/frames/<slug>`, one per frame on the wall): the frame large under a magnifying loupe, finish swatches that redraw it, its size drawn the way opticians measure it, lens options with prices, closer pictures and related frames.
+- **Care pages** (`/care/<slug>`, one per exam or surgery): the hero's letter field with that treatment's own chart symbols, the steps in order on a line that fills as you scroll, who it suits and who it does not, aftercare, questions and other care.
+
 ## Stack
 
 - **Next.js 16** (App Router, TypeScript), statically prerendered
@@ -44,7 +49,9 @@ npm run lint
 | Hero symbols (which optotypes and letters, how long each holds) | `site.hero.symbols`, `site.hero.interval` |
 | The phrase the story lifts out, and the word that stays | `site.story.phrase` (must start the first hero line), `site.story.word` |
 | Services and their panels | `site.services.items` |
-| Frame collections on the helix | `site.frames.collections` |
+| Frames (wall cards and frame pages): maker, price, shape, finishes, size, fit, story | `site.frames.items = [frame({ … })]` |
+| Lens options and labels on every frame page | `site.framePage` |
+| Exams and surgeries (care pages): facts, steps, suitability, aftercare, questions | `site.care.items` |
 | Manifesto phrases | `site.manifesto.phrases` |
 | Colours (grounds, glow, accent, placeholder backdrops and frame finishes) | `:root` in `src/app/globals.css` |
 | Fonts | `src/app/layout.tsx` |
@@ -79,7 +86,9 @@ Every picture is a `Media` slot. Two kinds:
 
 Drawn kinds are `frames` (shapes `round`, `square`, `cateye`, `aviator`, `panto`; finishes `tortoise`, `black`, `crystal`, `honey`, `olive`, `rose`, `steel`, `gold`), `lens` and `phoropter`. Backdrops are `mist`, `sand`, `slate`, `sage`, `blush` and `paper`. `zoom` frames the subject closer.
 
-Put photos in `public/`. Frame wall cards are 16:10 (photos are cropped to cover), service cards are square, and panel side pictures are 3:4.
+Put photos in `public/`. Frame wall cards and frame page heroes are 16:10 (photos are cropped to cover), service cards are square, and panel side pictures are 3:4.
+
+A frame's picture is drawn from its `shape`, first `finish` and `backdrop`. To use photos, give it one per finish: `photos: { tortoise: { type: "image", src: "/frames/aster-tortoise.jpg", alt: "…" } }`. The wall, the hero swatches and the gallery pick them up.
 
 ## Sections and effects
 
@@ -151,9 +160,37 @@ The collections are also a real HTML list, read by screen readers and shown as a
 - `site/Cursor.tsx` (mouse and trackpad only): a drawn 22 px arrow that tilts −15° over links. Behind it, a light rendered at half resolution: a gaussian of radius 320 px at 14% strength that trails the pointer by 0.15 s and stops drawing once settled.
 - `motion/SmoothScroll.tsx`: Lenis on GSAP's ticker, lerp 0.05 with a mouse and 0.09 on touch.
 
+## Frame pages
+
+`src/app/frames/[slug]/page.tsx`, components in `src/components/product/`. Each frame in `site.frames.items` is built at build time.
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Hero | `FrameHero.tsx` | Name (rising letter by letter through masks, 0.03 s apart), intro, price, material, size code and fit. The finish swatches redraw the picture, or swap to that finish's photo, with a 0.5 s fade. |
+| Loupe | `Loupe.tsx` | A 96 px magnifying glass that shows the picture 2.2× larger. It follows the pointer with a 0.12 s lag and grows in over about 0.3 s. The rim darkens toward the edge like thick glass, with a lit edge and highlight at the upper left (the same light as the drawings), measuring ticks and a centre cross. On touch it appears while a finger is down, lifted 120 px above it. Works on drawings and photos. |
+| Story | `FrameDetails.tsx` → `FrameStory` | The maker and a few paragraphs. |
+| Size | `SizeDiagram.tsx` | The size code as printed in the arm (`47□22-145`), a table, and a drawing in the boxing system opticians use: each lens in its box, A = lens width, B = lens height, DBL = bridge, plus the arm at half scale. Drawn at 4.4 units per mm; the lines draw themselves (1.2 s, dimensions 0.6 s later) once 35% is on screen. |
+| Lenses | `FrameDetails.tsx` → `LensOptions` | Lens types and prices from `site.framePage.lenses`. |
+| Gallery | `FrameDetails.tsx` → `FrameGallery` | A close crop of the main finish, then the other finishes on other backdrops. |
+| Related | `FrameDetails.tsx` → `RelatedFrames` | The frames in `related`, linked. |
+
+## Care pages (exams and surgery)
+
+`src/app/care/[slug]/page.tsx`, components in `src/components/care/`. Each item in `site.care.items` is built at build time; `kind` is `"exam"` (in store) or `"surgery"` (with partner surgeons).
+
+| Part | File | What it does |
+| --- | --- | --- |
+| Hero | `CareHero.tsx` | The home page's letter field (same `GlyphField`, same push and glow numbers) with the item's own `symbols`, on the right half (the top on phones), shrinking away as the hero scrolls off. Name, intro and four key facts (`meta`) on the left. |
+| Steps | `CareSteps.tsx` | The steps in order, each with a duration. A line on the left fills with scroll (from when the list's top reaches 70% of the screen to when its bottom reaches 40%), and each number turns cobalt as the line passes it. |
+| Suitability | `CareDetails.tsx` → `CareFit` | Good for (+), not for (−) and aftercare (→), with a line saying suitability is decided at a consultation. |
+| Questions | `CareDetails.tsx` → `CareFaq` | Native `<details>`, so keyboard and screen readers work without script. |
+| Other care | `CareDetails.tsx` → `CareRelated` | The items in `related` as large links. |
+
+The demo text on the surgery pages is general information written for a fictional clinic. A real client's clinicians must check and replace it.
+
 ## Phones, reduced motion and no WebGL
 
-- **Phones**: shorter story phases, a 1.25× larger letter grid, helix arc 131° and lead 42°, stacked service cards, the manifesto in one-phrase rows, and the footer columns in two. No horizontal scroll at 390 px.
+- **Phones**: shorter story phases, a 1.25× larger letter grid, helix arc 131° and lead 42°, stacked service cards, the manifesto in one-phrase rows, and the footer columns in two. Detail pages stack, with the picture or letter field first. The fixed hours bar is hidden (the footer has the hours). No horizontal scroll at 390 px.
 - **Reduced motion**: no smooth scroll and no pinned scenes. The hero draws one still frame, the frame wall becomes a scroll-snap row of pictures, the manifesto shows fully typed, and the eyes stay open.
 - **No WebGL2**: the hero keeps its glass words and subtitle, and the frame wall shows the same scroll-snap row.
 - All text is real HTML. Canvases are `aria-hidden` or carry an `aria-label`, and draw only while their section is on screen.
@@ -164,6 +201,7 @@ The collections are also a real HTML list, read by screen readers and shown as a
 - Photos: frame collections (16:10), the three services (square) and the panel side pictures (3:4)
 - The real business name, two hero words, subtitle and story phrase
 - Services: what is included, prices, durations and guarantees
-- Collections: names, materials and price ranges, plus links to each collection page
+- Frames: names, makers, materials, prices, real measurements (lens, bridge, arm, height, weight), finishes and a photo per finish
+- Exams and surgeries: real prices, durations, steps, suitability and aftercare, checked by their clinicians, and the partner surgeons' details
 - Address, phone, email, opening hours, time zone and social links
 - Privacy and complaints-book pages
